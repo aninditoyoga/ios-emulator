@@ -23,6 +23,9 @@ Third-party components retain their own licenses.
   Settings, wallpaper and widgets also have rendering/service gaps.
 - PC keyboard support is in development; GPU acceleration, reliable app
   compatibility, native APFS preparation and application bundling are unfinished.
+- The same kernel and prepared root have been booted on Ubuntu x86_64 under QEMU
+  TCG (no KVM): SpringBoard lock screen and home screen were verified headlessly
+  through the live GUI. Linux is a secondary, research-oriented host path.
 
 See [development status and checklist progress](docs/STATUS.md) for evidence
 and pending checks. A booting kernel or a successful download is not a complete
@@ -60,9 +63,36 @@ python emulator.py gui
 `run --test` runs a minimal custom PID 1, not Apple's userspace.
 Root preparation and kernel requirements are explained in the setup guides.
 
+## Start on Linux (Ubuntu)
+
+The Linux path builds the HFSX root image natively (no helper VM) and can run
+the GUI headlessly over Qt's VNC platform plugin. Windows remains the primary
+target; see [Linux build and run](docs/LINUX.md) for the complete guide.
+
+```bash
+sudo apt update
+sudo apt install -y qemu-system-arm qemu-utils clang lld llvm cmake \
+  ninja-build pkg-config build-essential python3 python3-venv python3-pip \
+  libfuse3-dev libbz2-dev zlib1g-dev libattr1-dev hfsprogs rsync curl unzip
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python emulator.py doctor
+
+# Firmware, kernel artifact and APFS tool: see docs/LINUX.md
+.venv/bin/python emulator.py run \
+  --disk-image data/root/ios-root.img \
+  --kernel xnu/out/kernel.development.sweet \
+  --cpus 4 --memory-mib 4096 --secs 1200
+```
+
+Kernel builds are produced by the `xnu` macOS GitHub Actions workflow; Linux
+cannot build the Apple kernel locally. The GUI needs a desktop session, or
+`QT_QPA_PLATFORM=vnc:size=1200x1000:port=5900` on a headless host.
+
 ## Documentation
 
 - [Windows setup](docs/WINDOWS.md) and [CLI reference](docs/CLI.md)
+- [Linux (Ubuntu) build and run](docs/LINUX.md)
 - [Desktop UI, controls and settings](docs/GUI.md)
 - [How the port works and integrated systems](docs/ARCHITECTURE.md)
 - [Verified status, known issues and checklist percentage](docs/STATUS.md)
