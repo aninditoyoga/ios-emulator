@@ -93,6 +93,15 @@ cd xnu/out
 sha256sum -c SHA256SUMS
 ```
 
+The workflow pins `runs-on: macos-15-intel`. GitHub retired the macOS 14
+runners on 2026-11-02, and the Intel macOS 15 image keeps the x86_64 build host
+used by the pinned `darwin-xnu-build` scripts. `macos_version=13.5` selects the
+XNU source, not the runner OS; the resulting kernel is still ARM64. The build
+selects the oldest installed Xcode. Runner changes can still alter the SDK,
+`iig`, and generated IORPC headers, so validate a rebuilt kernel before use.
+GitHub plans to retire Intel macOS runners after the macOS 15 image, so this
+pin is temporary.
+
 ## 5. APFS tool
 
 Build `apfs-fuse` (needed to read the APFS firmware images):
