@@ -102,6 +102,12 @@ selects the oldest installed Xcode. Runner changes can still alter the SDK,
 GitHub plans to retire Intel macOS runners after the macOS 15 image, so this
 pin is temporary.
 
+The `xnu-kernel` artifact from workflow run `47034096266` (SHA-256
+`4957a7a1cbb92f0b53d5fe5f54ddf56cf664407ff0533297146c1b3215720a8c`) booted to
+SpringBoard and reached the lock and Home screens on Ubuntu with QEMU TCG.
+Runner or SDK changes produce a new binary, so re-run this validation before
+replacing a known-good kernel.
+
 ## 5. APFS tool
 
 Build `apfs-fuse` (needed to read the APFS firmware images):

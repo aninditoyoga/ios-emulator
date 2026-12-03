@@ -72,7 +72,8 @@ target; see [Linux build and run](docs/LINUX.md) for the complete guide.
 <img src="docs/screenshots/linux-lock-screen.png" width="220" alt="Actual iOS lock screen on Ubuntu under QEMU TCG"> <img src="docs/screenshots/linux-home-screen.png" width="220" alt="Actual iOS Home screen on Ubuntu under QEMU TCG">
 
 Both captures are from the same prepared iOS 16.7.16 root on Ubuntu x86_64,
-four TCG vCPUs and 4096 MiB guest RAM. See [screenshot context](docs/SCREENSHOTS.md).
+four TCG vCPUs and 4096 MiB guest RAM, using the kernel built by the
+`macos-15-intel` XNU workflow. See [screenshot context](docs/SCREENSHOTS.md).
 
 ```bash
 sudo apt update
