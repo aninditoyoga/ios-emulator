@@ -193,6 +193,9 @@ The VNC plugin supports a single client and basic pointer/keyboard input. Click
 is a touch, drag is a swipe. GUI shortcuts: `F1` Home/unlock, `F6` hardware
 Home, `F2` power, `Ctrl+S` screenshot, `F11` fullscreen.
 
+Captured lock-screen and Home-screen examples from this headless path are in
+[screenshots and evidence](SCREENSHOTS.md).
+
 ## 9. Troubleshooting
 
 - **`fsck.hfsplus -f -n` exits 8 on a Linux-created journaled image.** This is a

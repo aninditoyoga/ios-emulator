@@ -1,12 +1,20 @@
 # Screenshots and evidence
 
-All images below are actual native Windows application captures from 2026-10-21, with the transparent phone/orbit application icon. They show the development branch, not features promoted to main. No firmware, disk images or private account data are included.
+All images below are actual application captures, not renders or mockups. The Windows images are from 2026-10-21 and show the native Windows front-end. The Linux images are from 2026-12-02 and show the same GUI running on Ubuntu x86_64 under QEMU TCG. Both show the development branch, not features promoted to main. No firmware, disk images or private account data are included.
 
 ## Home screen
 
 ![Native emulator Home with current icon](screenshots/windows-home.jpg)
 
 Latest Home capture:kernel0095, four QEMU CPUs,4096 MiB iOS memory,15 capture target, NVIDIA OpenGL host presentation. Run20261021-105027-498100 reached Home without agent Home/Power input. The wallpaper trial still displays black. The Visual counter counts distinct images painted; idle0fps is expected and the target does not establish animation speed.
+
+## Linux (Ubuntu) headless validation
+
+![iOS lock screen on Ubuntu/QEMU TCG](screenshots/linux-lock-screen.png)
+
+![iOS Home screen on Ubuntu/QEMU TCG](screenshots/linux-home-screen.png)
+
+SpringBoard lock screen and Home screen reached on Ubuntu 26.04 x86_64 with QEMU 10.2.1, four TCG vCPUs and 4096 MiB guest RAM. There is no `/dev/kvm` in this host, so the guest runs entirely in software emulation. The display path uses the GUI's 1080x2400 panel capture, not a QEMU display device. Touch input was injected through the emulated HID ring; the Home capture followed a swipe unlock. Boot time is roughly 10-20 minutes. The lock screen shows the guest's December 2 date and clock; the Home capture includes the standard app icons plus placeholder `Waiting...` labels. This validates the Linux build and display pipeline, not full app compatibility.
 
 ## Actual iOS identity
 
