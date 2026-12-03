@@ -219,7 +219,77 @@ Captured lock-screen and Home-screen examples from this headless path are in
 - **Disk space.** The root image is 16 GiB sparse and each run overlay grows
   with guest writes. Keep at least ~20 GiB free.
 
-## 10. What not to commit
+## 10. Bring-up findings from Linux validation
+
+These are the host/guest adjustments that were required to get from a clean
+root image to a visible SpringBoard UI. They are recorded here because they are
+easy to rediscover the hard way.
+
+### Per-host migration preference
+
+`datamigrator` decides whether first-boot data migration is still needed by
+reading `LastSystemVersion` from the per-host preference domain:
+
+```text
+/private/var/mobile/Library/Preferences/ByHost/com.apple.migration.<UUID>.plist
+```
+
+If the file is missing, migration can re-execute on every boot and SpringBoard
+waits behind it, which looks like a permanent Apple-logo stall. Add a plist
+containing the current build (`LastSystemVersion` = `20H392` for iOS 16.7.16)
+with the same ownership/mode as the other files in `ByHost` (typically
+`501:501`, mode `0600`; the directory is `0755`).
+
+`<UUID>` must match the guest's `IOPlatformUUID`. On this port it is derived
+from the synthetic ADT values `/chosen/unique-chip-id` and `/chosen/chip-id`,
+so it is stable across boots. The prepared Linux root image already contains
+this file; when rebuilding a root from scratch, verify it is present before
+blaming TCG for a boot stall.
+
+### Little-endian `VID1` frame metadata
+
+The guest publishes display metadata at `0x9e000000 + 0x20` as eight 32-bit
+words. The first word is the magic `0x56494431` (`"VID1"` when read as text).
+ARM64 stores that word little-endian, so the bytes in guest memory are:
+
+```text
+31 44 49 56  ->  "1DIV"
+```
+
+A host check that compares the raw bytes with `b"VID1"` will never match, and
+the GUI then treats the guest as having no new frame (console or blank display).
+Read the word with little-endian unpacking instead:
+
+```python
+import struct
+
+fields = struct.unpack("<8I", qtest.read(0x9e000000 + 0x20, 32))
+if fields[0] == 0x56494431:  # same value as b"1DIV" in memory
+    _, sequence, counter, copy_us, width, height, stride, _ = fields
+```
+
+The remaining fields are sequence, frame counter, copy time, width, height,
+stride and a reserved word. The pixel buffer itself is at `0x9c000000`
+(1080x2400, BGRA, stride 4320). This is why a raw `qemu -display` window cannot
+show the guest: the panel is ordinary guest RAM, not a QEMU display device.
+
+### TCG boot is not deterministic
+
+TCG is a dynamic translator, not a cycle-accurate CPU model. With four emulated
+vCPUs, timing, interrupt delivery and scheduling vary between runs; a boot can
+stop at the Apple logo even when the same image booted before. First boot is
+the worst case because data migration and first-run services add work and
+repeated I/O.
+
+The reliable workaround is to reuse a **matured overlay**: a qcow2 overlay that
+has already completed first boot and reached SpringBoard. The GUI keeps that
+state in `data/gui/ios-session.qcow2`; reusing it skips repeated migration and
+preserves the guest's initialized state. If a run stalls, check `serial.txt`
+for a panic or the `datamigrator` loop before discarding the overlay, then retry
+with the matured overlay. The Linux validation here reached the lock screen on
+the third attempt; that is not evidence that the image is broken.
+
+## 11. What not to commit
 
 `data/`, `xnu/out/`, downloaded IPSW/DMG files, guest logs and generated keybags
 are ignored by Git and must stay local. Do not commit firmware, credentials,

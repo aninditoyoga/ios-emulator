@@ -94,6 +94,11 @@ Kernel builds are produced by the `xnu` macOS GitHub Actions workflow; Linux
 cannot build the Apple kernel locally. The GUI needs a desktop session, or
 `QT_QPA_PLATFORM=vnc:size=1200x1000:port=5900` on a headless host.
 
+Three bring-up details are documented in the Linux guide: the per-host
+`com.apple.migration` plist that stops `datamigrator` re-executing, the
+little-endian `VID1` frame magic, and why TCG boot needs a matured qcow2
+overlay and retries. See [bring-up findings](docs/LINUX.md#10-bring-up-findings-from-linux-validation).
+
 ## Documentation
 
 - [Windows setup](docs/WINDOWS.md) and [CLI reference](docs/CLI.md)
